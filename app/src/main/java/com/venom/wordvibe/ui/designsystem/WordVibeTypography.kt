@@ -122,3 +122,24 @@ val WordVibeTypography: Typography = Typography(
         lineHeight = 16.sp,
     ),
 )
+
+/**
+ * English target-word display styles (DS v2): the lemma reads as an editorial
+ * headline distinct from Arabic metadata. Sized so a future D2 serif can drop in
+ * without any call-site change.
+ */
+val WordDisplay: TextStyle = TextStyle(
+    fontFamily = CairoVariable,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 24.sp,
+    lineHeight = 32.sp,
+    letterSpacing = (-0.2).sp,
+)
+
+val WordDisplayLarge: TextStyle = TextStyle(
+    fontFamily = CairoVariable,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 28.sp,
+    lineHeight = 36.sp,
+    letterSpacing = (-0.3).sp,
+)

@@ -26,7 +26,8 @@ object Radii {
 }
 
 object Elevations {
-    val card = 1.dp
+    /** DS v2 cards sit on hairline borders — a raised shadow would double the edge. */
+    val card = 0.dp
     val raised = 3.dp
     val overlay = 8.dp
 }
