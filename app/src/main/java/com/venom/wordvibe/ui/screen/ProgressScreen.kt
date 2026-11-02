@@ -28,10 +28,9 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,17 +70,21 @@ import com.venom.domain.model.DashboardData
 import com.venom.domain.model.UserLevel
 import com.venom.wordvibe.R
 import com.venom.wordvibe.ui.designsystem.ContinuousProgressBar
+import com.venom.wordvibe.ui.designsystem.EditorialGlassCard
 import com.venom.wordvibe.ui.designsystem.EditorialHeroCard
+import com.venom.wordvibe.ui.designsystem.EmptyState
 import com.venom.wordvibe.ui.designsystem.GoalRing
 import com.venom.wordvibe.ui.designsystem.LocalWordStateColors
 import com.venom.wordvibe.ui.designsystem.NumberFormatter
+import com.venom.wordvibe.ui.designsystem.Radii
+import com.venom.wordvibe.ui.designsystem.SectionHeader
 import com.venom.wordvibe.ui.designsystem.Spacing
 import com.venom.wordvibe.ui.designsystem.StatePill
 import com.venom.wordvibe.ui.designsystem.StatCard
+import com.venom.wordvibe.ui.designsystem.WordDisplay
 import com.venom.wordvibe.ui.designsystem.WordDisplayLarge
 import com.venom.wordvibe.ui.designsystem.WordStateChipStyle
 import com.venom.wordvibe.ui.designsystem.WordVibeTheme
-import com.venom.ui.components.other.GlassCard
 import com.venom.wordvibe.ui.viewmodel.ProgressAnalyticsViewModel
 import com.venom.wordvibe.ui.viewmodel.ProgressViewModel
 
@@ -298,11 +301,7 @@ fun ProgressContent(
 
         /* ── Word states header ── */
         item(span = { GridItemSpan(2) }) {
-            Text(
-                text = stringResource(R.string.progress_words_by_state),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            SectionHeader(title = stringResource(R.string.progress_words_by_state))
         }
 
         /* ── Four word-state cards with color stripe ── */
@@ -368,12 +367,10 @@ fun ProgressContent(
             // Learning figure is LEARNING ∪ KNOWN, so the corpus total has three terms.
             val totalWords = newWordsCount + dashboard.totalWordsLearning + dashboard.totalWordsMastered
             val fraction = if (totalWords > 0) (value.toFloat() / totalWords).coerceIn(0f, 1f) else 0f
-            Card(
-                shape = RoundedCornerShape(20.dp),
+            Surface(
+                shape = RoundedCornerShape(Radii.lg),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
             ) {
                 Row(
                     modifier = Modifier
@@ -425,36 +422,21 @@ fun ProgressContent(
 
         /* ── Due card (scheduling, not a word state) ── */
         item(span = { GridItemSpan(2) }) {
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
-            ) {
+            EditorialGlassCard {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(Spacing.md),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .width(4.dp)
-                            .height(28.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(LocalWordStateColors.current.isDue),
-                    )
-                    Spacer(modifier = Modifier.width(Spacing.sm))
-                    Text(
-                        text = stringResource(R.string.state_due),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.weight(1f),
+                    StatePill(
+                        style = WordStateChipStyle.DUE,
+                        label = stringResource(R.string.state_due),
                     )
                     Text(
                         text = NumberFormatter.formatInt(dashboard.totalWordsNeedsReview),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = WordDisplay,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.End,
                     )
                 }
             }
@@ -678,14 +660,8 @@ private fun ProgressAnalyticsCard(
     onWindowSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlassCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)),
-        tint = null,
-        showBorder = false,
-        showShadow = false,
-        contentPadding = Spacing.md,
+    EditorialGlassCard(
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -746,14 +722,10 @@ private fun ProgressAnalyticsCard(
         Spacer(modifier = Modifier.height(Spacing.sm))
 
         if (reviewSeries.all { it == 0 } && productionSeries.all { it == 0 }) {
-            Text(
-                text = stringResource(R.string.progress_analytics_empty),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = Spacing.md),
+            EmptyState(
+                icon = Icons.Filled.EventBusy,
+                title = stringResource(R.string.progress_analytics_empty),
+                compact = true,
             )
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -796,14 +768,8 @@ private fun ReviewForecastCard(
     dueTodayCount: Int,
     modifier: Modifier = Modifier,
 ) {
-    GlassCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)),
-        tint = null,
-        showBorder = false,
-        showShadow = false,
-        contentPadding = Spacing.md,
+    EditorialGlassCard(
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -838,14 +804,10 @@ private fun ReviewForecastCard(
         }
         Spacer(modifier = Modifier.height(Spacing.sm))
         if (forecast.all { it == 0 }) {
-            Text(
-                text = stringResource(R.string.progress_forecast_empty),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = Spacing.md),
+            EmptyState(
+                icon = Icons.Filled.EventBusy,
+                title = stringResource(R.string.progress_forecast_empty),
+                compact = true,
             )
         } else {
             ReviewSparkline(

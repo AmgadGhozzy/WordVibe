@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -41,7 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -56,12 +56,14 @@ import com.venom.wordvibe.R
 import com.venom.wordvibe.ui.designsystem.ContinuousProgressBar
 import com.venom.wordvibe.ui.designsystem.EditorialGlassCard
 import com.venom.wordvibe.ui.designsystem.EditorialHeroCard
+import com.venom.wordvibe.ui.designsystem.EmptyState
 import com.venom.wordvibe.ui.designsystem.ExpandableWordCard
 import com.venom.wordvibe.ui.designsystem.GoalRing
 import com.venom.wordvibe.ui.designsystem.LocalWordStateColors
 import com.venom.wordvibe.ui.designsystem.MinTouchTarget
 import com.venom.wordvibe.ui.designsystem.NumberFormatter
 import com.venom.wordvibe.ui.designsystem.PrimaryButton
+import com.venom.wordvibe.ui.designsystem.SectionHeader
 import com.venom.wordvibe.ui.designsystem.Spacing
 import com.venom.wordvibe.ui.designsystem.StatePill
 import com.venom.wordvibe.ui.designsystem.StatTile
@@ -298,33 +300,29 @@ fun HomeContent(
 
         if (attentionWords.isNotEmpty()) {
             item {
-                Text(
-                    text = stringResource(R.string.home_attention_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                SectionHeader(title = stringResource(R.string.home_attention_title))
             }
             items(attentionWords, key = { it.id }) { word ->
                 AttentionRow(word = word, onPractice = onPractice)
             }
         } else {
             item {
-                Text(
-                    text = stringResource(R.string.home_attention_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
+                EmptyState(
+                    icon = Icons.Filled.CheckCircle,
+                    title = stringResource(R.string.home_attention_empty),
+                    compact = true,
                 )
             }
         }
 
         if (units.isNotEmpty()) {
             item {
-                Text(
-                    text = stringResource(R.string.home_units_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                SectionHeader(
+                    title = stringResource(R.string.home_units_title),
+                    trailingText = NumberFormatter.formatFraction(
+                        units.count { it.isOpen },
+                        units.size,
+                    ),
                 )
             }
             itemsIndexed(units, key = { _, unit -> unit.topic }) { index, unit ->

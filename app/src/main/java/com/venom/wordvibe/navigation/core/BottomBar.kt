@@ -4,7 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,10 +37,6 @@ import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.PathMeasure
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
@@ -55,6 +51,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.venom.wordvibe.ui.designsystem.MinTouchTarget
+import com.venom.wordvibe.ui.designsystem.Motion
 import com.venom.wordvibe.ui.designsystem.WordVibeTheme
 import com.venom.wordvibe.navigation.SynapseNavigationItems
 
@@ -102,7 +100,6 @@ fun BottomBar(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    val primary = cs.primary
     val isDark = cs.background.luminance() < 0.5f
     val colors = rememberBarColors(isDark)
     val layoutDirection = LocalLayoutDirection.current
@@ -118,10 +115,7 @@ fun BottomBar(
 
     val animatedIndex by animateFloatAsState(
         targetValue = selectedIndex.toFloat(),
-        animationSpec = spring(
-            stiffness = Spring.StiffnessVeryLow,
-            dampingRatio = Spring.DampingRatioLowBouncy,
-        )
+        animationSpec = Motion.interactiveSpring<Float>()
     )
 
     val animatedGlow by animateColorAsState(
@@ -131,11 +125,6 @@ fun BottomBar(
     val cornerRadius = 50.dp
     val barShape = RoundedCornerShape(cornerRadius)
 
-    val shimmerA = if (isDark) Color.White.copy(alpha = 0.03f) else Color.White.copy(alpha = 0.55f)
-    val shimmerB = primary.copy(alpha = if (isDark) 0.06f else 0.08f)
-    val shimmerC = if (isDark) Color.White.copy(alpha = 0.02f) else Color.White.copy(alpha = 0.30f)
-    val arcStrokeColor = primary.copy(alpha = if (isDark) 0.90f else 0.80f)
-
     Box(
         modifier = modifier
             .wrapContentWidth()
@@ -144,7 +133,6 @@ fun BottomBar(
             .offset(y = (-12).dp)
             .drawWithCache {
                 val glassBrush = Brush.verticalGradient(listOf(colors.glassTop, colors.glassBottom))
-                val shimmerBrush = Brush.linearGradient(listOf(shimmerA, shimmerB, shimmerC))
                 val cornerRadiusPx = CornerRadius(cornerRadius.toPx())
 
                 val tabWidth = size.width / visibleItems.size
@@ -163,53 +151,19 @@ fun BottomBar(
                 val path = Path().apply {
                     addRoundRect(RoundRect(size.toRect(), CornerRadius(size.height)))
                 }
-                val pathLen = PathMeasure().apply { setPath(path, false) }.length
-                
-                val strokeBrush = Brush.horizontalGradient(
-                    colors = listOf(
-                        arcStrokeColor.copy(alpha = 0.00f),
-                        arcStrokeColor.copy(alpha = 0.90f),
-                        arcStrokeColor.copy(alpha = 0.90f),
-                        arcStrokeColor.copy(alpha = 0.00f),
-                    ),
-                    startX = tabWidth * animatedIndex,
-                    endX = tabWidth * (animatedIndex + 1f),
-                )
 
                 onDrawWithContent {
-                    // 1. Draw glass background
+                    // Glass background
                     drawRoundRect(brush = glassBrush, cornerRadius = cornerRadiusPx)
-                    
-                    // 2. Draw shimmer fill
-                    drawRoundRect(brush = shimmerBrush, cornerRadius = cornerRadiusPx)
 
-                    // 3. Draw glow blob
-                    withTransform({ 
+                    // Quiet glow blob on the active tab
+                    withTransform({
                         clipPath(path)
-                        if (isRtl) scale(scaleX = -1f, scaleY = 1f, pivot = center) 
+                        if (isRtl) scale(scaleX = -1f, scaleY = 1f, pivot = center)
                     }) {
                         drawCircle(brush = glowBrush, radius = glowRadius, center = centerOffset)
                     }
 
-                    // 4. Draw arc stroke on active tab
-                    withTransform({ 
-                        clipPath(path)
-                        if (isRtl) scale(scaleX = -1f, scaleY = 1f, pivot = center) 
-                    }) {
-                        drawPath(
-                            path = path,
-                            brush = strokeBrush,
-                            style = Stroke(
-                                width = 3.5f,
-                                cap = StrokeCap.Round,
-                                pathEffect = PathEffect.dashPathEffect(
-                                    intervals = floatArrayOf(pathLen / 2f, pathLen),
-                                )
-                            )
-                        )
-                    }
-                    
-                    // 5. Draw actual contents (the Row with tab items)
                     drawContent()
                 }
             }
@@ -233,10 +187,7 @@ fun BottomBar(
 
                 val iconScale by animateFloatAsState(
                     targetValue = if (isSelected) 1.25f else 1f,
-                    animationSpec = spring(
-                        stiffness = Spring.StiffnessVeryLow,
-                        dampingRatio = Spring.DampingRatioLowBouncy,
-                    ),
+                    animationSpec = Motion.interactiveSpring<Float>(),
                     visibilityThreshold = 0.000001f
                 )
 
@@ -253,6 +204,7 @@ fun BottomBar(
                 Box(
                     modifier = Modifier
                         .weight(1f)
+                        .sizeIn(minWidth = MinTouchTarget, minHeight = MinTouchTarget)
                         .pointerInput(item) {
                             detectTapGestures { navController.navigateToStart(item.route) }
                         },
