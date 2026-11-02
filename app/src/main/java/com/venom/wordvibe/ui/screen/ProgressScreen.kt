@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -35,7 +35,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -71,11 +70,15 @@ import com.venom.domain.model.AppTheme
 import com.venom.domain.model.DashboardData
 import com.venom.domain.model.UserLevel
 import com.venom.wordvibe.R
+import com.venom.wordvibe.ui.designsystem.ContinuousProgressBar
+import com.venom.wordvibe.ui.designsystem.EditorialHeroCard
+import com.venom.wordvibe.ui.designsystem.GoalRing
 import com.venom.wordvibe.ui.designsystem.LocalWordStateColors
-import com.venom.wordvibe.ui.designsystem.ProgressRing
+import com.venom.wordvibe.ui.designsystem.NumberFormatter
 import com.venom.wordvibe.ui.designsystem.Spacing
+import com.venom.wordvibe.ui.designsystem.StatePill
 import com.venom.wordvibe.ui.designsystem.StatCard
-import com.venom.wordvibe.ui.designsystem.WordStateChip
+import com.venom.wordvibe.ui.designsystem.WordDisplayLarge
 import com.venom.wordvibe.ui.designsystem.WordStateChipStyle
 import com.venom.wordvibe.ui.designsystem.WordVibeTheme
 import com.venom.ui.components.other.GlassCard
@@ -171,140 +174,107 @@ fun ProgressContent(
     ) {
         /* ── Hero card ── */
         item(span = { GridItemSpan(2) }) {
-            Card(
-                shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
-                                    Color.Transparent,
-                                ),
-                            ),
-                        ),
+            EditorialHeroCard {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(Spacing.lg),
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            ProgressRing(
-                                progress = dashboard.levelProgress,
-                                modifier = Modifier.padding(end = Spacing.lg),
-                            ) {
-                                Text(
-                                    text = stringResource(
-                                        R.string.percent_value,
-                                        (dashboard.levelProgress * 100).toInt(),
-                                    ),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                /* Level name badge */
-                                Surface(
-                                    shape = RoundedCornerShape(20.dp),
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                                    contentColor = MaterialTheme.colorScheme.primary,
-                                ) {
-                                    Text(
-                                        text = stringResource(userLevelTitleRes(level)),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.padding(
-                                            horizontal = Spacing.sm,
-                                            vertical = 2.dp,
-                                        ),
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = stringResource(
+                        GoalRing(
+                            progress = dashboard.levelProgress,
+                            size = 72.dp,
+                            modifier = Modifier.padding(end = Spacing.lg),
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            StatePill(
+                                fg = MaterialTheme.colorScheme.primary,
+                                bg = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                label = stringResource(userLevelTitleRes(level)),
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = NumberFormatter.toArabicDigits(
+                                    stringResource(
                                         R.string.level_number_label,
                                         UserLevel.levelNumber(dashboard.totalXp),
-                                    ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            IconButton(
-                                onClick = { showSettingsDialog = true },
-                                modifier = Modifier.sizeIn(
-                                    minWidth = 48.dp,
-                                    minHeight = 48.dp,
+                                    )
                                 ),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Settings,
-                                    contentDescription = stringResource(R.string.settings_title),
-                                )
-                            }
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
-
-                        /* Streak capsules — full card width below the level row */
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                        IconButton(
+                            onClick = { showSettingsDialog = true },
+                            modifier = Modifier.sizeIn(
+                                minWidth = 48.dp,
+                                minHeight = 48.dp,
+                            ),
                         ) {
-                            Surface(
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            ) {
-                                Text(
-                                    text = pluralStringResource(
+                            Icon(
+                                imageVector = Icons.Rounded.Settings,
+                                contentDescription = stringResource(R.string.settings_title),
+                            )
+                        }
+                    }
+
+                    /* Streak capsules — equal widths below the level row */
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                    ) {
+                        Surface(
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        ) {
+                            Text(
+                                text = NumberFormatter.toArabicDigits(
+                                    pluralStringResource(
                                         R.plurals.home_streak_value,
                                         dashboard.currentStreak,
                                         dashboard.currentStreak,
-                                    ),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    modifier = Modifier.padding(
-                                        horizontal = Spacing.sm,
-                                        vertical = Spacing.xs,
-                                    ),
-                                )
-                            }
-                            Surface(
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            ) {
-                                Text(
-                                    text = stringResource(
+                                    )
+                                ),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                modifier = Modifier.padding(
+                                    horizontal = Spacing.sm,
+                                    vertical = Spacing.xs,
+                                ),
+                            )
+                        }
+                        Surface(
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        ) {
+                            Text(
+                                text = NumberFormatter.toArabicDigits(
+                                    stringResource(
                                         R.string.format_label_value,
                                         stringResource(R.string.stat_best),
                                         dashboard.bestStreak,
-                                    ),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    modifier = Modifier.padding(
-                                        horizontal = Spacing.sm,
-                                        vertical = Spacing.xs,
-                                    ),
-                                )
-                            }
+                                    )
+                                ),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                modifier = Modifier.padding(
+                                    horizontal = Spacing.sm,
+                                    vertical = Spacing.xs,
+                                ),
+                            )
                         }
+                    }
 
-                        /* Daily goal progress bar */
-                        Spacer(modifier = Modifier.height(Spacing.sm))
-                        Text(
-                            text = stringResource(
+                    /* Daily goal progress bar */
+                    Text(
+                        text = NumberFormatter.toArabicDigits(
+                            stringResource(
                                 R.string.format_label_value,
                                 stringResource(R.string.stat_daily_goal),
                                 stringResource(
@@ -312,27 +282,16 @@ fun ProgressContent(
                                     dashboard.dailyGoalProgress,
                                     dashboard.dailyGoalTarget,
                                 ),
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        LinearProgressIndicator(
-                            progress = {
-                                (dashboard.dailyGoalProgress.toFloat() / dashboard.dailyGoalTarget)
-                                    .coerceIn(0f, 1f)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(5.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                            strokeCap = StrokeCap.Round,
-                            gapSize = 0.dp,
-                            drawStopIndicator = {},
-                        )
-                    }
+                            )
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    ContinuousProgressBar(
+                        progress = (dashboard.dailyGoalProgress.toFloat() / dashboard.dailyGoalTarget)
+                            .coerceIn(0f, 1f),
+                        height = 5.dp,
+                    )
                 }
             }
         }
@@ -406,6 +365,9 @@ fun ProgressContent(
                 WordStateChipStyle.MASTERED -> stateColors.isMastered
                 WordStateChipStyle.DUE -> stateColors.isDue
             }
+            // Learning figure is LEARNING ∪ KNOWN, so the corpus total has three terms.
+            val totalWords = newWordsCount + dashboard.totalWordsLearning + dashboard.totalWordsMastered
+            val fraction = if (totalWords > 0) (value.toFloat() / totalWords).coerceIn(0f, 1f) else 0f
             Card(
                 shape = RoundedCornerShape(20.dp),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -416,26 +378,47 @@ fun ProgressContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(Spacing.md),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                        .height(IntrinsicSize.Min),
                 ) {
                     Box(
                         modifier = Modifier
                             .width(4.dp)
-                            .height(32.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .fillMaxHeight()
                             .background(stripeColor),
                     )
-                    Text(
-                        text = "$value",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    WordStateChip(
-                        style = style,
-                        label = stringResource(labelRes),
-                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(Spacing.md),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            StatePill(
+                                style = style,
+                                label = stringResource(labelRes),
+                            )
+                            Text(
+                                text = NumberFormatter.formatPercent((fraction * 100).toInt()),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                                textAlign = TextAlign.End,
+                            )
+                        }
+                        Text(
+                            text = NumberFormatter.formatInt(value),
+                            style = WordDisplayLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        ContinuousProgressBar(
+                            progress = fraction,
+                            height = 4.dp,
+                            color = stripeColor,
+                        )
+                    }
                 }
             }
         }
@@ -469,7 +452,7 @@ fun ProgressContent(
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        text = "${dashboard.totalWordsNeedsReview}",
+                        text = NumberFormatter.formatInt(dashboard.totalWordsNeedsReview),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -512,10 +495,12 @@ fun ProgressContent(
 
         item(span = { GridItemSpan(2) }) {
             Text(
-                text = stringResource(
-                    R.string.format_dot_value,
-                    stringResource(R.string.stat_today_xp, dashboard.todayXp),
-                    stringResource(R.string.stat_total_xp_value, dashboard.totalXp),
+                text = NumberFormatter.toArabicDigits(
+                    stringResource(
+                        R.string.format_dot_value,
+                        stringResource(R.string.stat_today_xp, dashboard.todayXp),
+                        stringResource(R.string.stat_total_xp_value, dashboard.totalXp),
+                    )
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -580,7 +565,9 @@ fun ProgressContent(
                                         onClick = null,
                                     )
                                     Text(
-                                        text = stringResource(labelRes, goalXp),
+                                        text = NumberFormatter.toArabicDigits(
+                                            stringResource(labelRes, goalXp)
+                                        ),
                                         style = MaterialTheme.typography.bodyLarge,
                                         modifier = Modifier.padding(start = Spacing.sm),
                                     )
@@ -722,9 +709,11 @@ private fun ProgressAnalyticsCard(
                 listOf(7, 30).forEach { days ->
                     val selected = windowDays == days
                     Text(
-                        text = stringResource(
-                            if (days == 7) R.string.progress_analytics_window_7
-                            else R.string.progress_analytics_window_30
+                        text = NumberFormatter.toArabicDigits(
+                            stringResource(
+                                if (days == 7) R.string.progress_analytics_window_7
+                                else R.string.progress_analytics_window_30
+                            )
                         ),
                         style = MaterialTheme.typography.labelLarge,
                         color = if (selected) {
@@ -835,7 +824,7 @@ private fun ReviewForecastCard(
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "$dueTodayCount",
+                    text = NumberFormatter.formatInt(dueTodayCount),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -875,7 +864,9 @@ private fun ReviewForecastCard(
                         text = if (i == 0) {
                             stringResource(R.string.progress_forecast_day_today)
                         } else {
-                            stringResource(R.string.progress_forecast_day_offset, i)
+                            NumberFormatter.toArabicDigits(
+                                stringResource(R.string.progress_forecast_day_offset, i)
+                            )
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

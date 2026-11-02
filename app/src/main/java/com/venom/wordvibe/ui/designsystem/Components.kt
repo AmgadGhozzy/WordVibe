@@ -122,7 +122,7 @@ fun StatCard(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Text(
-                text = value,
+                text = NumberFormatter.toArabicDigits(value),
                 style = MaterialTheme.typography.headlineSmall,
                 color = accent,
             )
