@@ -45,13 +45,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.venom.data.mock.MockWordData
 import com.venom.domain.model.AppTheme
 import com.venom.domain.model.WordMaster
-import com.venom.ui.components.common.DynamicStyledText
 import com.venom.ui.components.common.adp
 import com.venom.ui.components.common.asp
 import com.venom.ui.components.other.GlassThickness
 import com.venom.ui.components.other.GradientGlassCard
 import com.venom.ui.viewmodel.TTSViewModel
 import com.venom.wordvibe.R
+import com.venom.wordvibe.ui.designsystem.NumberFormatter
+import com.venom.wordvibe.ui.designsystem.WordDisplayLarge
 import com.venom.wordvibe.ui.designsystem.WordVibeTheme
 import com.venom.wordvibe.core.theme.tokens.getCefrColorScheme
 import com.venom.wordvibe.core.theme.tokens.getDifficultyTheme
@@ -156,19 +157,17 @@ fun CardFront(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    DynamicStyledText(
+                    Text(
                         text = word.wordEn.uppercase(),
-                        maxFontSize = 42,
-                        minFontSize = 34,
-                        maxLines = 1,
+                        style = WordDisplayLarge,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Black,
+                        maxLines = 1,
                         modifier = Modifier.padding(end = 8.adp)
                     )
 
                     // Rank (Oxford seal removed - provenance unverified per ADR-0012)
                     Text(
-                            text = "#${word.rank}",
+                            text = "#${NumberFormatter.formatInt(word.rank)}",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontSize = 9.asp,
                                 fontWeight = FontWeight.Bold

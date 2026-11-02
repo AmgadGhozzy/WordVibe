@@ -55,6 +55,8 @@ import com.venom.ui.components.other.ConfettiView
 import com.venom.ui.components.other.KonfettiStyle
 import com.venom.designsystem.theme.synapse
 import com.venom.ui.viewmodel.TTSViewModel
+import com.venom.wordvibe.ui.designsystem.LocalWordStateColors
+import com.venom.wordvibe.ui.designsystem.NumberFormatter
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -178,12 +180,12 @@ fun SpellingGameScreen(
                                     painter = painterResource(R.drawable.ic_badge_check),
                                     contentDescription = null,
                                     modifier = Modifier.size(28.adp),
-                                    tint = MaterialTheme.synapse.semantic.success,
+                                    tint = LocalWordStateColors.current.isKnown,
                                 )
                                 Text(
                                     text = stringResource(R.string.spelling_perfect),
                                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.synapse.semantic.success,
+                                    color = LocalWordStateColors.current.isKnown,
                                 )
                             }
                             FeedbackState.NEAR_MISS -> Text(
@@ -208,16 +210,20 @@ fun SpellingGameScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.adp),
                 ) {
                     Text(
-                        text = stringResource(
-                            R.string.spelling_hints_used, state.hintLevel.value, state.maxHintsPerWord
+                        text = NumberFormatter.toArabicDigits(
+                            stringResource(
+                                R.string.spelling_hints_used, state.hintLevel.value, state.maxHintsPerWord
+                            )
                         ),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = stringResource(
-                            R.string.spelling_attempts_left,
-                            (3 - state.mistakes).coerceAtLeast(0)
+                        text = NumberFormatter.toArabicDigits(
+                            stringResource(
+                                R.string.spelling_attempts_left,
+                                (3 - state.mistakes).coerceAtLeast(0)
+                            )
                         ),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -398,7 +404,7 @@ private fun HintSettingsSheet(
                     androidx.compose.material3.FilterChip(
                         selected = maxHintsPerWord == n,
                         onClick = { onMaxHints(n) },
-                        label = { Text("$n") },
+                        label = { Text(NumberFormatter.formatInt(n)) },
                     )
                 }
             }
@@ -428,7 +434,7 @@ private fun HintSettingsSheet(
                         androidx.compose.material3.FilterChip(
                             selected = creditLimit == n,
                             onClick = { onLimit(n) },
-                            label = { Text("$n") },
+                            label = { Text(NumberFormatter.formatInt(n)) },
                         )
                     }
                 }

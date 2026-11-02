@@ -42,6 +42,7 @@ import com.venom.lingospell.domain.LetterStatus
 import com.venom.lingospell.domain.Slot
 import com.venom.lingospell.domain.SlotStatus
 import com.venom.ui.components.common.adp
+import com.venom.wordvibe.ui.designsystem.Radii
 import com.venom.wordvibe.ui.designsystem.WordVibeTheme
 import com.venom.designsystem.theme.synapse
 import com.venom.designsystem.theme.SemanticColors
@@ -110,25 +111,25 @@ fun WordSlot(
                     val elev = if (isPressed) 2.adp else 4.adp
                     Modifier.shadow(
                         elevation = elev,
-                        shape = RoundedCornerShape(12.adp),
+                        shape = RoundedCornerShape(Radii.sm),
                         ambientColor = style.shadowColor,
                         spotColor = style.shadowColor
                     )
                 } else {
                     Modifier.shadow(
                         elevation = style.elevation,
-                        shape = RoundedCornerShape(12.adp),
+                        shape = RoundedCornerShape(Radii.sm),
                         ambientColor = style.shadowColor,
                         spotColor = style.shadowColor
                     )
                 }
             )
-            .clip(RoundedCornerShape(12.adp))
+            .clip(RoundedCornerShape(Radii.sm))
             .background(style.backgroundColor)
             .border(
                 width = if (isKeyboardStyle) 0.adp else 1.adp,
                 color = style.borderColor,
-                shape = RoundedCornerShape(12.adp)
+                shape = RoundedCornerShape(Radii.sm)
             )
             .clickable(
                 interactionSource = interactionSource,

@@ -41,7 +41,6 @@ import com.venom.lingospell.domain.LetterStatus
 import com.venom.wordvibe.R
 import com.venom.ui.components.common.adp
 import com.venom.wordvibe.ui.designsystem.WordVibeTheme
-import com.venom.designsystem.theme.synapse
 
 @Composable
 fun LetterBank(

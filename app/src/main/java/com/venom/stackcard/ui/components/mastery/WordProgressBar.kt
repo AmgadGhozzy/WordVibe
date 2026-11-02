@@ -12,11 +12,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,14 +26,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.venom.ui.components.common.adp
 import com.venom.wordvibe.R
 import com.venom.domain.model.AppTheme
+import com.venom.wordvibe.ui.designsystem.ContinuousProgressBar
+import com.venom.wordvibe.ui.designsystem.NumberFormatter
 import com.venom.wordvibe.ui.designsystem.WordVibeTheme
 
 @Composable
@@ -90,39 +87,18 @@ fun CardsProgressIndicator(
                 }
             ) { count ->
                 Text(
-                    text = "$count",
+                    text = NumberFormatter.formatFraction(count, totalCards),
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                     color = primaryColor
                 )
             }
-
-            Text(
-                text = stringResource(R.string.progress_of_total, totalCards),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.adp)
-            )
         }
 
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(4.adp)
-                .clip(RoundedCornerShape(2.adp))
-                .background(primaryColor.copy(alpha = 0.2f))
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(animatedProgress)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(2.adp))
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(primaryColor, primaryColor.copy(alpha = 0.6f))
-                        )
-                    )
-            )
-        }
+        ContinuousProgressBar(
+            progress = animatedProgress,
+            height = 4.adp,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 

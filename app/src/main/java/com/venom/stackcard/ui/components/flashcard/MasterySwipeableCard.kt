@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -94,6 +95,7 @@ fun MasterySwipeableCard(
     }
     val borderWidthThinPx = remember(density) { with(density) { 1.dp.toPx() } }
     val borderWidthThickPx = remember(density) { with(density) { 2.dp.toPx() } }
+    val isDarkTheme = androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     Card(
         modifier = modifier
@@ -134,7 +136,7 @@ fun MasterySwipeableCard(
                 val progress = if (animState != null && isTopCard) {
                     (animState.offsetX.value / swipeThresholdPx).coerceIn(-1f, 1f)
                 } else 0f
-                val borderColor = CardColors.getBorderColor(progress)
+                val borderColor = CardColors.getBorderColor(progress, isDarkTheme)
                 val strokeWidth = if (abs(progress) > CardColors.PROGRESS_THRESHOLD) {
                     borderWidthThickPx
                 } else borderWidthThinPx

@@ -39,8 +39,8 @@ import com.venom.lingospell.domain.Letter
 import com.venom.lingospell.domain.LetterStatus
 import com.venom.ui.components.common.adp
 import com.venom.ui.components.common.asp
+import com.venom.wordvibe.ui.designsystem.Radii
 import com.venom.wordvibe.ui.designsystem.WordVibeTheme
-import com.venom.designsystem.theme.synapse
 
 /**
  * Single letter tile in the letter bank.
@@ -96,16 +96,16 @@ fun LetterBankItem(
                     .offset(y = offsetY)
                     .shadow(
                         elevation = elevation,
-                        shape = RoundedCornerShape(16.adp),
+                        shape = RoundedCornerShape(Radii.md),
                         ambientColor = Color.Black.copy(alpha = 0.2f),
                         spotColor = Color.Black.copy(alpha = 0.3f)
                     )
-                    .clip(RoundedCornerShape(16.adp))
+                    .clip(RoundedCornerShape(Radii.md))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .border(
                         width = 1.adp,
                         color = MaterialTheme.colorScheme.outlineVariant,
-                        shape = RoundedCornerShape(16.adp)
+                        shape = RoundedCornerShape(Radii.md)
                     )
                     .combinedClickable(
                         interactionSource = interactionSource,

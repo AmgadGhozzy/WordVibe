@@ -213,7 +213,8 @@ private fun MasteryContent(
                         currentHaptic(HapticStrength.LIGHT)
                     },
                     onRememberWord = {
-                        currentHaptic(HapticStrength.STRONG)
+                        // Spec §4.3: light for flip, MEDIUM for success (was STRONG).
+                        currentHaptic(HapticStrength.MEDIUM)
                     },
                     onForgotWord = {
                         currentHaptic(HapticStrength.LIGHT)

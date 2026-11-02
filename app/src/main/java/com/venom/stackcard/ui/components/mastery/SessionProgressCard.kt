@@ -42,16 +42,16 @@ import com.venom.domain.model.WordProgressState
 import com.venom.wordvibe.R
 import com.venom.ui.components.common.adp
 import com.venom.ui.components.common.asp
+import com.venom.wordvibe.ui.designsystem.ContinuousProgressBar
+import com.venom.wordvibe.ui.designsystem.LocalWordStateColors
+import com.venom.wordvibe.ui.designsystem.NumberFormatter
 import com.venom.wordvibe.ui.designsystem.WordVibeTheme
-import com.venom.designsystem.theme.synapse
 
 @Composable
 fun SessionProgressCard(
     state: WordProgressState,
     modifier: Modifier = Modifier
 ) {
-    val semantic = MaterialTheme.synapse.semantic
-
     GlassSurface(
         modifier = modifier.fillMaxWidth(),
         cornerRadius = 20,
@@ -73,21 +73,23 @@ fun SessionProgressCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = run {
-                            val words = pluralStringResource(R.plurals.session_words_reviewed, state.completed, state.completed)
-                            if (state.sessionDurationMs <= 0) {
-                                words
-                            } else {
-                                val mins = (state.sessionDurationMs / 60000).toInt()
-                                val secs = ((state.sessionDurationMs % 60000) / 1000).toInt()
-                                val duration = if (mins > 0) {
-                                    stringResource(R.string.duration_min_sec_short, mins, secs)
+                        text = NumberFormatter.toArabicDigits(
+                            run {
+                                val words = pluralStringResource(R.plurals.session_words_reviewed, state.completed, state.completed)
+                                if (state.sessionDurationMs <= 0) {
+                                    words
                                 } else {
-                                    stringResource(R.string.duration_sec_short, secs)
+                                    val mins = (state.sessionDurationMs / 60000).toInt()
+                                    val secs = ((state.sessionDurationMs % 60000) / 1000).toInt()
+                                    val duration = if (mins > 0) {
+                                        stringResource(R.string.duration_min_sec_short, mins, secs)
+                                    } else {
+                                        stringResource(R.string.duration_sec_short, secs)
+                                    }
+                                    stringResource(R.string.format_dot_value, words, duration)
                                 }
-                                stringResource(R.string.format_dot_value, words, duration)
                             }
-                        },
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -106,23 +108,24 @@ fun SessionProgressCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-StatItem(
+                val states = LocalWordStateColors.current
+                StatItem(
                     icon = R.drawable.ic_seal_check,
-                    value = state.mastered.toString(),
+                    value = NumberFormatter.formatInt(state.mastered),
                     label = stringResource(R.string.stat_mastered),
-                    color = semantic.success
+                    color = states.isMastered
                 )
                 StatItem(
                     icon = R.drawable.ic_book_open,
-                    value = state.learning.toString(),
+                    value = NumberFormatter.formatInt(state.learning),
                     label = stringResource(R.string.stat_learning),
-                    color = semantic.gold
+                    color = states.isLearning
                 )
                 StatItem(
                     icon = R.drawable.ic_retry,
-                    value = state.needsReview.toString(),
+                    value = NumberFormatter.formatInt(state.needsReview),
                     label = stringResource(R.string.stat_review),
-                    color = MaterialTheme.colorScheme.error
+                    color = states.isDue
                 )
             }
 
@@ -132,7 +135,9 @@ StatItem(
 
             if (state.totalSessionCount > 0) {
                 Text(
-                    text = stringResource(R.string.stat_session_n, state.totalSessionCount),
+                    text = NumberFormatter.toArabicDigits(
+                        stringResource(R.string.stat_session_n, state.totalSessionCount)
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
                     modifier = Modifier.align(Alignment.End)
@@ -172,14 +177,14 @@ fun XpBadge(
             tint = xpColor
         )
         Text(
-            text = "+$xp",
+            text = "+${NumberFormatter.formatInt(xp)}",
             style = MaterialTheme.typography.labelMedium.copy(
                 fontWeight = FontWeight.Black,
                 fontSize = 12.asp
             ),
             color = xpColor
         )
-Text(
+        Text(
             text = stringResource(R.string.stat_xp),
             style = MaterialTheme.typography.labelSmall.copy(
                 fontWeight = FontWeight.Bold,
@@ -215,31 +220,15 @@ Text(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = stringResource(R.string.stat_xp_progress, current, max),
+                text = NumberFormatter.toArabicDigits(
+                    stringResource(R.string.stat_xp_progress, current, max)
+                ),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.secondary
             )
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(6.adp)
-                .clip(RoundedCornerShape(3.adp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(progress)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(3.adp))
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.primary)
-                        )
-                    )
-            )
-        }
+        ContinuousProgressBar(progress = progress)
     }
 }
 
@@ -329,7 +318,7 @@ fun StreakIndicator(
             tint = flameColor
         )
         Text(
-            text = "$streak",
+            text = NumberFormatter.formatInt(streak),
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Black),
             color = flameColor
         )
