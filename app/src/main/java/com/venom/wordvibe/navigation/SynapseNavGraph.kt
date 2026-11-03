@@ -1,6 +1,8 @@
 package com.venom.wordvibe.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
@@ -38,9 +40,16 @@ fun WordVibeNavGraph(
             popEnterTransition = NavTransitions.fadeThroughEnter(),
             popExitTransition = NavTransitions.fadeThroughExit(),
         ) {
+            val selectedDailyGoalXp by rootViewModel.selectedDailyGoalXp.collectAsStateWithLifecycle()
             OnboardingScreen(
-                onStart = {
-                    rootViewModel.completeOnboarding()
+                initialDailyGoalXp = selectedDailyGoalXp,
+                onSelectDailyGoal = rootViewModel::selectDailyGoal,
+                onConfirmDailyGoal = rootViewModel::confirmDailyGoalStep,
+                onCompleteOnboarding = { goalXp ->
+                    rootViewModel.completeOnboarding(
+                        goalXp = goalXp,
+                        markPlacementHandled = true,
+                    )
                     navController.navigate(SynapseScreen.Dashboard.route) {
                         popUpTo(navController.graph.id) { inclusive = true }
                     }
