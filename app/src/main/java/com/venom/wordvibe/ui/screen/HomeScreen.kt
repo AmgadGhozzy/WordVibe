@@ -39,8 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -361,32 +359,6 @@ fun posLabelRes(pos: String): Int? = when (pos.lowercase()) {
     "adj", "adjective" -> R.string.pos_adj
     "adv", "adverb" -> R.string.pos_adv
     else -> null
-}
-
-/** Highlights every case-insensitive occurrence of [wordEn] in [sentence]. */
-internal fun highlightWordInSentence(
-    builder: AnnotatedString.Builder,
-    sentence: String,
-    wordEn: String,
-    highlightStyle: SpanStyle,
-) {
-    if (wordEn.isBlank()) {
-        builder.append(sentence)
-        return
-    }
-    var index = 0
-    while (true) {
-        val found = sentence.indexOf(wordEn, index, ignoreCase = true)
-        if (found < 0) {
-            builder.append(sentence.substring(index))
-            break
-        }
-        builder.append(sentence.substring(index, found))
-        builder.pushStyle(highlightStyle)
-        builder.append(sentence.substring(found, found + wordEn.length))
-        builder.pop()
-        index = found + wordEn.length
-    }
 }
 
 @StringRes

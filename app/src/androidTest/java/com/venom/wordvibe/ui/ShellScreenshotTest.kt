@@ -3,10 +3,18 @@ package com.venom.wordvibe.ui
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.DeviceConfigurationOverride as OverrideSpec
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.venom.domain.model.CefrLevel
 import com.venom.domain.model.DashboardData
@@ -203,5 +211,130 @@ class ShellScreenshotTest {
 
     @Test fun writeQueueDark() = shoot("write-queue-dark.png", true) {
         SpellingQueueContent(false, queue, null, {}, {})
+    }
+
+    // ── P6 expanded-gate additions (additive only; the eight originals above keep
+    // their names and criteria untouched) ──
+
+    /** Captures the current composition as-is — for states reached through
+     * interaction or a device-configuration override rather than plain setContent. */
+    private fun captureCurrent(name: String) {
+        compose.waitForIdle()
+        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val dir = InstrumentationRegistry.getInstrumentation()
+            .targetContext.getExternalFilesDir(null)!!
+        FileOutputStream(File(dir, name)).use {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    /** P6 baseline: Write tab with the first card expanded inline (light). */
+    @Test fun writeQueueExpandedCardLight() {
+        compose.setContent {
+            WordVibeTheme(darkTheme = false) {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    SpellingQueueContent(false, queue, null, {}, {})
+                }
+            }
+        }
+        compose.waitForIdle()
+        // The card header row carries the expand toggle; the outer tap-to-open-game
+        // stays a no-op with the empty callbacks used here.
+        compose.onNodeWithText("substantial").performClick()
+        compose.waitForIdle()
+        captureCurrent("write-queue-expanded-light.png")
+    }
+
+    /** P6 baseline: Write tab with the first card expanded inline (dark). */
+    @Test fun writeQueueExpandedCardDark() {
+        compose.setContent {
+            WordVibeTheme(darkTheme = true) {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    SpellingQueueContent(false, queue, null, {}, {})
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("substantial").performClick()
+        compose.waitForIdle()
+        captureCurrent("write-queue-expanded-dark.png")
+    }
+
+    /** P6 baseline: Home at fontScale 1.3 (light) — legibility floor, spec §7. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun homeFontScale130Light() {
+        compose.setContent {
+            DeviceConfigurationOverride(OverrideSpec.Companion.FontScale(1.3f)) {
+                WordVibeTheme(darkTheme = false) {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        HomeContent(
+                            isLoading = false, dashboard = dashboard, newWordsCount = 12,
+                            attentionWords = listOf(word(7, "obtain")), estimatedMinutes = 9,
+                            onStartSession = {}, onPractice = {},
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureCurrent("home-fontscale-130-light.png")
+    }
+
+    /** P6 baseline: Progress at fontScale 1.3 (light) — legibility floor, spec §7. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun progressFontScale130Light() {
+        compose.setContent {
+            DeviceConfigurationOverride(OverrideSpec.Companion.FontScale(1.3f)) {
+                WordVibeTheme(darkTheme = false) {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        ProgressContent(
+                            isLoading = false, newWordsCount = 74, knownWordsCount = 11, dashboard = dashboard,
+                            reviewForecast = listOf(7, 4, 9, 5, 8, 3, 6), scheduledToday = 7,
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureCurrent("progress-fontscale-130-light.png")
+    }
+
+    /** P6 baseline: Home forced to Arabic locale — RTL + values-ar proof (light). */
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun homeArabicLocaleLight() {
+        compose.setContent {
+            DeviceConfigurationOverride(OverrideSpec.Companion.Locales(LocaleList("ar"))) {
+                WordVibeTheme(darkTheme = false) {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        HomeContent(
+                            isLoading = false, dashboard = dashboard, newWordsCount = 12,
+                            attentionWords = listOf(word(7, "obtain")), estimatedMinutes = 9,
+                            onStartSession = {}, onPractice = {},
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureCurrent("home-locale-ar-light.png")
+    }
+
+    /** P6 baseline: Progress forced to Arabic locale — RTL + values-ar proof (light). */
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun progressArabicLocaleLight() {
+        compose.setContent {
+            DeviceConfigurationOverride(OverrideSpec.Companion.Locales(LocaleList("ar"))) {
+                WordVibeTheme(darkTheme = false) {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        ProgressContent(
+                            isLoading = false, newWordsCount = 74, knownWordsCount = 11, dashboard = dashboard,
+                            reviewForecast = listOf(7, 4, 9, 5, 8, 3, 6), scheduledToday = 7,
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureCurrent("progress-locale-ar-light.png")
     }
 }
