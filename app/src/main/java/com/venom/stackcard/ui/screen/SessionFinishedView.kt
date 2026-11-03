@@ -44,8 +44,9 @@ import com.venom.ui.components.buttons.GradientActionButton
 import com.venom.ui.components.common.adp
 import com.venom.ui.components.common.asp
 import com.venom.ui.components.other.ConfettiView
+import com.venom.wordvibe.ui.designsystem.LocalWordStateColors
+import com.venom.wordvibe.ui.designsystem.NumberFormatter
 import com.venom.wordvibe.ui.designsystem.WordVibeTheme
-import com.venom.designsystem.theme.synapse
 import kotlinx.coroutines.delay
 
 @Composable
@@ -162,10 +163,10 @@ private fun OverallStatsRow(stats: SessionStats) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-OverallStatItem(stringResource(R.string.stat_total_xp), stats.totalXp.toString(), MaterialTheme.colorScheme.secondary, R.drawable.ic_lightning)
-            OverallStatItem(stringResource(R.string.stat_words), stats.totalWordsLearned.toString(), MaterialTheme.colorScheme.primary, R.drawable.ic_book_open)
-            OverallStatItem(stringResource(R.string.stat_sessions), stats.totalSessionCount.toString(), MaterialTheme.colorScheme.tertiary, R.drawable.ic_flame)
-            OverallStatItem(stringResource(R.string.stat_days), stats.totalDaysActive.toString(), MaterialTheme.synapse.semantic.success, R.drawable.ic_seal_check)
+            OverallStatItem(stringResource(R.string.stat_total_xp), NumberFormatter.formatInt(stats.totalXp), MaterialTheme.colorScheme.secondary, R.drawable.ic_lightning)
+            OverallStatItem(stringResource(R.string.stat_words), NumberFormatter.formatInt(stats.totalWordsLearned), MaterialTheme.colorScheme.primary, R.drawable.ic_book_open)
+            OverallStatItem(stringResource(R.string.stat_sessions), NumberFormatter.formatInt(stats.totalSessionCount), MaterialTheme.colorScheme.tertiary, R.drawable.ic_flame)
+            OverallStatItem(stringResource(R.string.stat_days), NumberFormatter.formatInt(stats.totalDaysActive), LocalWordStateColors.current.isKnown, R.drawable.ic_seal_check)
         }
     }
 }

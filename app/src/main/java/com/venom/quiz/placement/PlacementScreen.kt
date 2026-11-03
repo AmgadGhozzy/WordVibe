@@ -47,6 +47,7 @@ import com.venom.domain.model.PlacementResult
 import com.venom.quiz.ui.components.AdaptiveQuizCard
 import com.venom.ui.components.common.adp
 import com.venom.ui.components.common.asp
+import com.venom.wordvibe.ui.designsystem.NumberFormatter
 
 @Composable
 fun PlacementScreen(
@@ -188,13 +189,17 @@ private fun PlacementResultScreen(
             StatCard(
                 icon = Icons.Rounded.CheckCircle,
                 label = stringResource(R.string.placement_result_correct_label),
-                value = stringResource(R.string.score_correct_of_total, result.totalCorrect, result.totalQuestions),
+                value = NumberFormatter.toArabicDigits(
+                    stringResource(R.string.score_correct_of_total, result.totalCorrect, result.totalQuestions)
+                ),
                 modifier = Modifier.weight(1f)
             )
             StatCard(
                 icon = Icons.AutoMirrored.Rounded.TrendingUp,
                 label = stringResource(R.string.placement_result_duration_label),
-                value = stringResource(R.string.duration_seconds, result.durationMs / 1000),
+                value = NumberFormatter.toArabicDigits(
+                    stringResource(R.string.duration_seconds, result.durationMs / 1000)
+                ),
                 modifier = Modifier.weight(1f)
             )
         }

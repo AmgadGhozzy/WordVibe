@@ -42,9 +42,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.venom.domain.model.WordMaster
-import com.venom.ui.components.other.GlassCard
 import com.venom.wordvibe.R
+import com.venom.wordvibe.ui.designsystem.EditorialGlassCard
+import com.venom.wordvibe.ui.designsystem.Radii
 import com.venom.wordvibe.ui.designsystem.Spacing
+import com.venom.wordvibe.ui.designsystem.WordDisplay
 import com.venom.wordvibe.ui.viewmodel.RecallLesson
 import com.venom.wordvibe.ui.viewmodel.SynonymChallenge
 import com.venom.wordvibe.ui.viewmodel.UnitsLessonViewModel
@@ -138,15 +140,7 @@ private fun LessonWordCard(
     challenge: SynonymChallenge?,
     modifier: Modifier = Modifier,
 ) {
-    GlassCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)),
-        tint = null,
-        showBorder = false,
-        showShadow = false,
-        contentPadding = Spacing.md,
-    ) {
+    EditorialGlassCard(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -155,8 +149,8 @@ private fun LessonWordCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = word.wordEn,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = WordDisplay,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     posLabelRes(word.pos)?.let { posRes ->
@@ -319,8 +313,8 @@ private fun LessonSynonymBlock(
                     },
                     modifier = Modifier
                         .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .border(1.dp, borderColor, RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(Radii.md))
+                        .border(1.dp, borderColor, RoundedCornerShape(Radii.md))
                         .clickable { picked = option }
                         .padding(horizontal = Spacing.sm),
                 )

@@ -187,7 +187,7 @@ private fun YourProgressCard(
                 // Repetitions - REAL DATA
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = repetitions.toString(),
+                        text = com.venom.wordvibe.ui.designsystem.NumberFormatter.formatInt(repetitions),
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.Black
                         ),

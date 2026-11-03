@@ -60,7 +60,6 @@ import com.venom.ui.components.common.adp
 import com.venom.ui.components.common.asp
 import com.venom.ui.components.dialogs.PlacementChoiceDialog
 import com.venom.wordvibe.ui.designsystem.WordVibeTheme
-import com.venom.designsystem.theme.synapse
 import kotlinx.coroutines.delay
 
 @Composable
@@ -299,7 +298,7 @@ private fun AppLogo() {
                 .offset(x = 8.adp, y = 8.adp)
                 .graphicsLayer { rotationZ = -15f }
                 .shadow(10.adp, RoundedCornerShape(12.adp))
-                .background(MaterialTheme.synapse.semantic.success, RoundedCornerShape(12.adp)),
+                .background(com.venom.wordvibe.ui.designsystem.LocalWordStateColors.current.isKnown, RoundedCornerShape(12.adp)),
             contentAlignment = Alignment.Center
         ) {
             Text(
