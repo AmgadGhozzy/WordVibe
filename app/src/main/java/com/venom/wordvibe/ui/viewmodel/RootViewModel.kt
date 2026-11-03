@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.venom.data.local.OnboardingStore
+import com.venom.data.repo.UserActivityRepository
+import com.venom.domain.repo.IUserIdentityRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +24,8 @@ sealed interface SubtitleOverrideState {
 @HiltViewModel
 class RootViewModel @Inject constructor(
     private val onboardingStore: OnboardingStore,
+    private val identityRepository: IUserIdentityRepository? = null,
+    private val activityRepository: UserActivityRepository? = null,
 ) : ViewModel() {
 
     private val _onboardingDone = MutableStateFlow(false)
@@ -51,6 +55,43 @@ class RootViewModel @Inject constructor(
         _sharedUri.value = null
     }
 
+    // ── Onboarding Step 2: daily goal (O1 tiers 30/50/100 XP) ──
+
+    private val _selectedDailyGoalXp = MutableStateFlow(GOAL_REGULAR_XP)
+    val selectedDailyGoalXp: StateFlow<Int> = _selectedDailyGoalXp.asStateFlow()
+
+    fun selectDailyGoal(goalXp: Int) {
+        _selectedDailyGoalXp.value = normalizeDailyGoal(goalXp)
+    }
+
+    suspend fun persistSelectedDailyGoal(goalXp: Int = _selectedDailyGoalXp.value) {
+        val normalized = normalizeDailyGoal(goalXp)
+        _selectedDailyGoalXp.value = normalized
+        val userId = identityRepository?.getCurrentUserId() ?: return
+        activityRepository?.updateDailyGoal(userId, normalized)
+    }
+
+    fun confirmDailyGoalStep(goalXp: Int = _selectedDailyGoalXp.value) {
+        viewModelScope.launch {
+            persistSelectedDailyGoal(goalXp)
+        }
+    }
+
+    fun completeOnboarding(
+        goalXp: Int = _selectedDailyGoalXp.value,
+        markPlacementHandled: Boolean = true,
+    ) {
+        viewModelScope.launch {
+            persistSelectedDailyGoal(goalXp)
+            if (markPlacementHandled) {
+                onboardingStore.completeWithPlacementHandled()
+            } else {
+                onboardingStore.complete()
+            }
+            _onboardingDone.value = true
+        }
+    }
+
     init {
         viewModelScope.launch {
             _onboardingDone.value = onboardingStore.onboardingDone.first()
@@ -58,13 +99,6 @@ class RootViewModel @Inject constructor(
         }
         viewModelScope.launch {
             onboardingStore.appTheme.collect { _appTheme.value = it }
-        }
-    }
-
-    fun completeOnboarding() {
-        viewModelScope.launch {
-            onboardingStore.complete()
-            _onboardingDone.value = true
         }
     }
 
@@ -82,4 +116,14 @@ class RootViewModel @Inject constructor(
      */
     var isLoadingOnboardingState: Boolean by mutableStateOf(true)
         private set
+
+    companion object {
+        const val GOAL_CASUAL_XP = 30
+        const val GOAL_REGULAR_XP = 50
+        const val GOAL_SERIOUS_XP = 100
+        val VALID_DAILY_GOALS = setOf(GOAL_CASUAL_XP, GOAL_REGULAR_XP, GOAL_SERIOUS_XP)
+
+        fun normalizeDailyGoal(goalXp: Int): Int =
+            if (goalXp in VALID_DAILY_GOALS) goalXp else GOAL_REGULAR_XP
+    }
 }

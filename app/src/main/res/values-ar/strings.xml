@@ -337,4 +337,25 @@
     <string name="units_lesson_recall_title">أكمل الجملة</string>
     <string name="units_lesson_blank_hint">تبدأ بـ %1$s…</string>
     <string name="units_lesson_synonym_title">اختر المرادف</string>
+
+    <!-- Onboarding redesign (DS v2, 3 steps) -->
+    <string name="onboarding_step_counter">الخطوة %1$s من %2$s</string>
+    <string name="onboarding_continue">التالي</string>
+    <string name="onboarding_tagline_v2">كلمات جديدة كل يوم، ومراجعة ذكية تظهر في وقتها، ونظرة أوضح لمفرداتك</string>
+    <string name="onboarding_pillar_1_title">تكرار متباعد ذكي</string>
+    <string name="onboarding_pillar_2_title">تدريب إملائي نشط</string>
+    <string name="onboarding_pillar_3_title">إحصائيات تقدّم واضحة</string>
+    <string name="onboarding_goal_title">اختر إيقاعك اليومي</string>
+    <string name="onboarding_goal_subtitle">عادة يومية هادئة ومستمرة أفضل من جلسات متباعدة، ويمكنك تعديل هدفك في أي وقت</string>
+    <string name="onboarding_goal_casual_title">هادئ</string>
+    <string name="onboarding_goal_casual_desc">نحو %1$s دقائق يوميًا</string>
+    <string name="onboarding_goal_regular_title">منتظم</string>
+    <string name="onboarding_goal_regular_desc">نحو %1$s دقائق يوميًا</string>
+    <string name="onboarding_goal_regular_badge">موصى به</string>
+    <string name="onboarding_goal_serious_title">مكثّف</string>
+    <string name="onboarding_goal_serious_desc">نحو %1$s دقيقة يوميًا</string>
+    <string name="onboarding_goal_xp_per_day">%1$s XP / يوم</string>
+    <string name="onboarding_level_title">من أين نبدأ رحلتك؟</string>
+    <string name="onboarding_level_subtitle">اختر نقطة البداية لتظهر لك الكلمات الجديدة المناسبة لمستواك الحالي</string>
+    <string name="onboarding_level_test_hint">أجب عن %1$s أسئلة سريعة لتحديد مستواك</string>
 </resources>

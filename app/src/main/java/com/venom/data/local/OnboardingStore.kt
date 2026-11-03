@@ -22,6 +22,20 @@ class OnboardingStore(
                 ?: com.venom.domain.model.AppTheme.SYSTEM
         }
 
+    val placementCompleted: Flow<Boolean> =
+        dataStore.data.map { it[PreferencesKeys.PLACEMENT_COMPLETED] ?: false }
+
+    suspend fun markPlacementCompleted() {
+        dataStore.edit { it[PreferencesKeys.PLACEMENT_COMPLETED] = true }
+    }
+
+    suspend fun completeWithPlacementHandled() {
+        dataStore.edit {
+            it[PreferencesKeys.ONBOARDING_DONE] = true
+            it[PreferencesKeys.PLACEMENT_COMPLETED] = true
+        }
+    }
+
     suspend fun complete() {
         dataStore.edit { it[PreferencesKeys.ONBOARDING_DONE] = true }
     }

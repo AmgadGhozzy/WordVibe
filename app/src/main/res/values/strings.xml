@@ -337,4 +337,25 @@
     <string name="units_lesson_recall_title">Complete the sentence</string>
     <string name="units_lesson_blank_hint">Starts with %1$s…</string>
     <string name="units_lesson_synonym_title">Pick the synonym</string>
+
+    <!-- Onboarding redesign (DS v2, 3 steps) -->
+    <string name="onboarding_step_counter">Step %1$s of %2$s</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_tagline_v2">New words every day, smart reviews right on time, and a clear view of your vocabulary</string>
+    <string name="onboarding_pillar_1_title">Smart spaced repetition</string>
+    <string name="onboarding_pillar_2_title">Active spelling practice</string>
+    <string name="onboarding_pillar_3_title">Clear progress analytics</string>
+    <string name="onboarding_goal_title">Choose your daily pace</string>
+    <string name="onboarding_goal_subtitle">A steady daily habit beats long occasional sessions. You can change this anytime.</string>
+    <string name="onboarding_goal_casual_title">Casual</string>
+    <string name="onboarding_goal_casual_desc">About %1$s minutes a day</string>
+    <string name="onboarding_goal_regular_title">Regular</string>
+    <string name="onboarding_goal_regular_desc">About %1$s minutes a day</string>
+    <string name="onboarding_goal_regular_badge">Recommended</string>
+    <string name="onboarding_goal_serious_title">Serious</string>
+    <string name="onboarding_goal_serious_desc">About %1$s minutes a day</string>
+    <string name="onboarding_goal_xp_per_day">%1$s XP / day</string>
+    <string name="onboarding_level_title">Where should we start?</string>
+    <string name="onboarding_level_subtitle">Pick a starting point so your new words match your current vocabulary.</string>
+    <string name="onboarding_level_test_hint">Answer %1$s quick questions to find your level</string>
 </resources>

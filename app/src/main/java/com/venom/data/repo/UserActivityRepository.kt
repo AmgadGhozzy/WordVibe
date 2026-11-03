@@ -343,6 +343,9 @@ class UserActivityRepository @Inject constructor(
 
     suspend fun updateDailyGoal(userId: String, goalXp: Int) =
         withContext(Dispatchers.IO) {
+            // Fresh install: guarantee the userProfile row exists before the
+            // UPDATE-only DAO call, so the goal (and later placement result) is not lost.
+            getOrCreateProfile(userId)
             profileDao.updateDailyGoal(userId, goalXp, System.currentTimeMillis())
         }
 
