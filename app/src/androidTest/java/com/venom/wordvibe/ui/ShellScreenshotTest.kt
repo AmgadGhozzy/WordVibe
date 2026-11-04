@@ -25,6 +25,8 @@ import com.venom.domain.model.WordMaster
 import com.venom.stackcard.session.UnitGate
 import com.venom.wordvibe.ui.designsystem.WordVibeTheme
 import com.venom.wordvibe.ui.screen.HomeContent
+import com.venom.wordvibe.ui.screen.OnboardingScreen
+import com.venom.wordvibe.ui.screen.OnboardingStep
 import com.venom.wordvibe.ui.screen.ProgressContent
 import com.venom.wordvibe.ui.screen.SpellingQueueContent
 import com.venom.wordvibe.ui.viewmodel.SpellingQueueViewModel
@@ -336,5 +338,126 @@ class ShellScreenshotTest {
         }
         compose.waitForIdle()
         captureCurrent("progress-locale-ar-light.png")
+    }
+
+    // ── P3 onboarding-gate additions (additive only; the 14 earlier captures keep
+    // their names and criteria untouched) ──
+
+    @Test fun onboardingStep1Light() = shoot("onboarding-step1-light.png", false) {
+        OnboardingScreen(
+            initialStep = OnboardingStep.VALUE_PROP,
+            placementContent = { _, _ -> },
+        )
+    }
+
+    @Test fun onboardingStep1Dark() = shoot("onboarding-step1-dark.png", true) {
+        OnboardingScreen(
+            initialStep = OnboardingStep.VALUE_PROP,
+            placementContent = { _, _ -> },
+        )
+    }
+
+    @Test fun onboardingStep2Light() = shoot("onboarding-step2-light.png", false) {
+        OnboardingScreen(
+            initialStep = OnboardingStep.DAILY_GOAL,
+            placementContent = { _, _ -> },
+        )
+    }
+
+    @Test fun onboardingStep2Dark() = shoot("onboarding-step2-dark.png", true) {
+        OnboardingScreen(
+            initialStep = OnboardingStep.DAILY_GOAL,
+            placementContent = { _, _ -> },
+        )
+    }
+
+    @Test fun onboardingStep3Light() = shoot("onboarding-step3-light.png", false) {
+        OnboardingScreen(
+            initialStep = OnboardingStep.LEVEL_CHOICE,
+            placementContent = { _, _ -> },
+        )
+    }
+
+    @Test fun onboardingStep3Dark() = shoot("onboarding-step3-dark.png", true) {
+        OnboardingScreen(
+            initialStep = OnboardingStep.LEVEL_CHOICE,
+            placementContent = { _, _ -> },
+        )
+    }
+
+    /** P3: Step 1 forced to Arabic — RTL prose wrapping (longest copy). */
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun onboardingStep1ArabicLight() {
+        compose.setContent {
+            DeviceConfigurationOverride(OverrideSpec.Companion.Locales(LocaleList("ar"))) {
+                WordVibeTheme(darkTheme = false) {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        OnboardingScreen(
+                            initialStep = OnboardingStep.VALUE_PROP,
+                            placementContent = { _, _ -> },
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureCurrent("onboarding-step1-locale-ar-light.png")
+    }
+
+    /** P3: Step 3 forced to Arabic — mirrored ArrowForward / RTL card order. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun onboardingStep3ArabicLight() {
+        compose.setContent {
+            DeviceConfigurationOverride(OverrideSpec.Companion.Locales(LocaleList("ar"))) {
+                WordVibeTheme(darkTheme = false) {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        OnboardingScreen(
+                            initialStep = OnboardingStep.LEVEL_CHOICE,
+                            placementContent = { _, _ -> },
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureCurrent("onboarding-step3-locale-ar-light.png")
+    }
+
+    /** P3: Step 2 at fontScale 1.3 — densest card stack (3 goal tiers + badge). */
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun onboardingStep2FontScale130Light() {
+        compose.setContent {
+            DeviceConfigurationOverride(OverrideSpec.Companion.FontScale(1.3f)) {
+                WordVibeTheme(darkTheme = false) {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        OnboardingScreen(
+                            initialStep = OnboardingStep.DAILY_GOAL,
+                            placementContent = { _, _ -> },
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureCurrent("onboarding-step2-fontscale-130-light.png")
+    }
+
+    /** P3: Step 3 at fontScale 1.3 — 88dp cards + skip floor. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun onboardingStep3FontScale130Light() {
+        compose.setContent {
+            DeviceConfigurationOverride(OverrideSpec.Companion.FontScale(1.3f)) {
+                WordVibeTheme(darkTheme = false) {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        OnboardingScreen(
+                            initialStep = OnboardingStep.LEVEL_CHOICE,
+                            placementContent = { _, _ -> },
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureCurrent("onboarding-step3-fontscale-130-light.png")
     }
 }
