@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -77,7 +77,7 @@ class NewWordUnitGatingTest {
     }
 
     @Test
-    fun `first unit Education is open by default for unplaced user and persisted in DataStore`() = runTest {
+    fun `first unit Education is open by default for unplaced user and persisted in DataStore`() = runBlocking {
         val words = listOf(
             makeWord(1, "Education", "B1", 100),
             makeWord(2, "Education", "B1", 200),
@@ -97,7 +97,7 @@ class NewWordUnitGatingTest {
     }
 
     @Test
-    fun `new words are drawn only from the open unit in placement band-first then rank order`() = runTest {
+    fun `new words are drawn only from the open unit in placement band-first then rank order`() = runBlocking {
         val words = listOf(
             makeWord(1, "Education", "B2", 200),
             makeWord(2, "Education", "B1", 100),
@@ -117,7 +117,7 @@ class NewWordUnitGatingTest {
     }
 
     @Test
-    fun `due review words from locked units are still served unconditionally ahead of new words`() = runTest {
+    fun `due review words from locked units are still served unconditionally ahead of new words`() = runBlocking {
         val words = listOf(
             makeWord(1, "Education", "B1", 100),
             makeWord(2, "Work", "B1", 200)
@@ -143,7 +143,7 @@ class NewWordUnitGatingTest {
     }
 
     @Test
-    fun `one below ceil 60 percent or LEARNING state keeps the next unit locked`() = runTest {
+    fun `one below ceil 60 percent or LEARNING state keeps the next unit locked`() = runBlocking {
         val words = (1..5).map { makeWord(it, "Education", "B1", it * 10) } +
             listOf(makeWord(6, "Work", "B1", 100))
         val harness = VmSessionHarness(userId = "u1", words = words)
@@ -167,7 +167,7 @@ class NewWordUnitGatingTest {
     }
 
     @Test
-    fun `reaching ceil 60 percent KNOWN or MASTERED advances open unit to Work and persists it`() = runTest {
+    fun `reaching ceil 60 percent KNOWN or MASTERED advances open unit to Work and persists it`() = runBlocking {
         val words = (1..5).map { makeWord(it, "Education", "B1", it * 10) } +
             (6..10).map { makeWord(it, "Work", "B1", it * 10) }
         val harness = VmSessionHarness(userId = "u1", words = words)
@@ -187,7 +187,7 @@ class NewWordUnitGatingTest {
     }
 
     @Test
-    fun `persisted open unit does not regress if a prior unit word later lapses to LEARNING`() = runTest {
+    fun `persisted open unit does not regress if a prior unit word later lapses to LEARNING`() = runBlocking {
         val words = (1..5).map { makeWord(it, "Education", "B1", it * 10) } +
             (6..10).map { makeWord(it, "Work", "B1", it * 10) }
         val harness = VmSessionHarness(userId = "u1", words = words)
