@@ -37,7 +37,7 @@ class Application : Application() {
                     CorpusSeederEntryPoint::class.java
                 )
                 val pilotJson = assets.open("words_pilot.json").bufferedReader().use { it.readText() }
-                val expansionJson = assets.open("words_expansion_v2.json").bufferedReader().use { it.readText() }
+                val expansionJson = assets.open("words_expansion_v3.json").bufferedReader().use { it.readText() }
                 val seeder = CorpusSeeder(
                     entry.wordRepository(),
                     DataStoreSeedFlag(entry.dataStore())

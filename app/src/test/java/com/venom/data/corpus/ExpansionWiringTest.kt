@@ -151,7 +151,7 @@ class ExpansionWiringTest {
     """.trimIndent()
 
     @Test
-    fun `E1 bootstrap seeds and expands an empty table to 181 at version 2`() = runTest {
+    fun `E1 bootstrap seeds and expands an empty table to 181 at version 3`() = runTest {
         val repo = FakeWordRepo()
         val flags = FakeFlagStore()
         val seeder = CorpusSeeder(repo, flags)
@@ -159,11 +159,11 @@ class ExpansionWiringTest {
         ExpansionBootstrap.seedAndExpand(seeder, pilotAsset(), expansionAsset())
 
         assertEquals(181, repo.getWordCount(), "row count must be measured from the repository")
-        assertEquals(2, flags.version)
+        assertEquals(3, flags.version)
     }
 
     @Test
-    fun `E2 bootstrap upgrades an existing pilot user to 181 at version 2`() = runTest {
+    fun `E2 bootstrap upgrades an existing pilot user to 181 at version 3`() = runTest {
         val repo = FakeWordRepo(count = 100)
         val flags = FakeFlagStore(seeded = true, version = 1)
         val seeder = CorpusSeeder(repo, flags)
@@ -171,7 +171,7 @@ class ExpansionWiringTest {
         ExpansionBootstrap.seedAndExpand(seeder, pilotAsset(), expansionAsset())
 
         assertEquals(181, repo.getWordCount())
-        assertEquals(2, flags.version)
+        assertEquals(3, flags.version)
     }
 
     @Test
@@ -185,7 +185,7 @@ class ExpansionWiringTest {
         ExpansionBootstrap.seedAndExpand(seeder, pilotAsset(), expansionAsset())
 
         assertEquals(afterFirst, repo.getWordCount(), "row count must not change on re-apply")
-        assertEquals(2, flags.version)
+        assertEquals(3, flags.version)
     }
 
     @Test
